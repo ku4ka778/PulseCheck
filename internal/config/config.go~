@@ -1,0 +1,17 @@
+package config
+
+import (
+    "time"
+)
+
+type Config struct {
+    HTTPAddr string
+    ReadTimeout time.Duration
+    WriteTimeout   time.Duration
+    IdleTimeout    time.Duration
+    ShutdownTimeout time.Duration
+}
+
+func Load() (Config, error) {
+    
+}
