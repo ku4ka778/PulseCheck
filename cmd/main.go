@@ -1,11 +1,10 @@
-
 package main
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net/http"
-	"context"
 	"os"
 	"os/signal"
 	"syscall"
@@ -39,14 +38,19 @@ func main() {
 	case <-ctx.Done():
 		log.Println("Shutdown signal received")
 
+		shutdownCtx, cancel := context.WithTimeout(
+			context.Background(),
+			cfg.ShutdownTimeout,
+		)
+		defer cancel()
+
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			log.Printf("Graceful shutdown failed: %v", err)
+		}
+
 	case err := <-errChan:
 		if !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("Server error: %v", err)
 		}
 	}
-    shutdownCtx, cancel := context.WithTimeout(
-        context.Background(),
-        cfg.ShutdownTimeout,
-    )
-    defer cancel()
 }
